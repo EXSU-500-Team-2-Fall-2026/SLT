@@ -16,7 +16,10 @@ data/raw/
 *.npy
 *.npz
 
-# Model weights / checkpoints (host externally, link in README)
+# Model weights / checkpoints are ignored by default. The exception is the
+# final evaluated models with their calibrators and thresholds (about 1.5 MB
+# in total), listed below, which are committed so that the interface can load
+# them. Their SHA-256 fingerprints are in reports/v2/final/run_record.json.
 models/*
 !models/.gitkeep
 *.pt
@@ -25,6 +28,15 @@ models/*
 *.h5
 *.safetensors
 *.onnx
+!models/metadata_baseline.joblib
+!models/metadata_baseline_calibrator.json
+!models/metadata_baseline_threshold.json
+!models/classical_ml.joblib
+!models/classical_ml_calibrator.json
+!models/classical_ml_threshold.json
+!models/cnn.pt
+!models/cnn_calibrator.json
+!models/cnn_threshold.json
 
 # Secrets and credentials
 .env
