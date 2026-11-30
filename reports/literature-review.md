@@ -99,12 +99,6 @@ Reading statuses and appraisals below are supplied by the team. Preserve the dis
 
 The final review should connect findings into an argument rather than summarize one paper per paragraph. Preserve negative findings and avoid comparing headline scores from different tasks as if they were evaluated on the same cohort. Official repositories and reviews support the review but do not replace predominantly recent primary research. Paper IDs are internal evidence-table identifiers, not manuscript reference numbers.
 
-## Notes on Giuliana's additions (P12–P14)
-
-- P12 is secondary literature; maintain a predominantly primary-research bibliography. Claims attributed to Behara, Kamulegeya, or Yuan are review-reported until the original studies are checked. Do not present reported ranges as pooled estimates or transport them to our cohort.
-- P13's detailed dataset and aggregation notes were supplied by the team; the publisher record/abstract was checked, but the current tracker records the team's later reading and extraction updates. The earlier assistant check did not independently verify every full-text detail. The supplied Gemini explanation is an AI-generated interpretation, not a quotation or independent source, and has not been entered as evidence. In particular, uncertainty can affect both binary and multiclass diagnosis; avoid suggesting that all AI models require binary labels.
-- P14 was published on 17 June 2024. The 26 March 2026 correction changes a typo from “sex” to “six” evaluation metrics; it does not announce a revision of performance results.
-
 ## AI assistance and provenance
 
 Codex assisted with web-based candidate discovery, preliminary relevance notes, and creation of this table on 2026-11-04. Team members must verify bibliography details and perform the recorded reading and critical appraisal themselves. Update the project's Use of Generative AI statement to reflect assistance actually used in the deliverable. No team reading was assumed or fabricated.
