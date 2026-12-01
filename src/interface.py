@@ -1,8 +1,9 @@
 """Local dermoscopy upload demo. Run with python -m src.interface."""
 import hashlib
 import json
+import csv
 import tempfile
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from PIL import Image
@@ -14,20 +15,24 @@ MAX_PIXELS = 16_000_000
 
 def load_study_model():
     reports = ROOT / "reports/v2"
-    frozen = json.loads((reports / "final/run_record.json").read_text())["frozen"]["cnn"]
-    checkpoint = ROOT / frozen["model_file"]
-    if not checkpoint.is_file():
-        return None, "Scoring unavailable. The study checkpoint models/cnn.pt is missing."
-    if hashlib.sha256(checkpoint.read_bytes()).hexdigest() != frozen["model_sha256"]:
-        return None, "Scoring unavailable. The checkpoint differs from the evaluated CNN."
+    frozen = json.loads((reports / "final/run_record.json").read_text())["frozen"]
+    for name, record in frozen.items():
+        checkpoint = ROOT / record["model_file"]
+        if not checkpoint.is_file() or hashlib.sha256(checkpoint.read_bytes()).hexdigest() != record["model_sha256"]:
+            return None, f"Missing or incorrect study checkpoint for {name}."
     from src.predict import load_models
 
-    loaded = load_models(checkpoint.parent, reports, names=("cnn",))
-    if "cnn" not in loaded["models"]:
-        return None, "Scoring unavailable. Check the Python model dependencies."
-    loaded["calibrators"]["cnn"] = frozen["calibrator"]
-    loaded["thresholds"]["cnn"] = frozen["threshold"]
+    loaded = load_models(ROOT / "models", reports)
+    if loaded["skipped"]:
+        return None, "Unable to load all study models. Check the Python dependencies."
+    for name, record in frozen.items():
+        loaded["calibrators"][name] = record["calibrator"]
+        loaded["thresholds"][name] = record["threshold"]
     return loaded, None
+
+
+with (ROOT / "reports/dataset/body_site.csv").open() as site_table:
+    BODY_SITES = {row["site"] for row in csv.DictReader(site_table)}
 
 
 class ReviewHandler(BaseHTTPRequestHandler):
@@ -44,6 +49,10 @@ class ReviewHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/":
             self.respond(200, (ROOT / "interface/index.html").read_bytes(), "text/html; charset=utf-8")
+        elif self.path in {"/app.js", "/style.css", "/assets/ISIC_0034524.jpg"}:
+            path = ROOT / "interface" / self.path[1:]
+            mime = {".js": "application/javascript", ".css": "text/css", ".jpg": "image/jpeg"}
+            self.respond(200, path.read_bytes(), mime[path.suffix])
         elif self.path == "/status":
             self.respond(200, {"available": self.server.model is not None, "message": self.server.problem})
         else:
@@ -62,6 +71,17 @@ class ReviewHandler(BaseHTTPRequestHandler):
             length = 0
         if not 0 < length <= MAX_BYTES:
             return self.respond(413, {"error": "Choose a nonempty image up to 10 MiB."})
+        try:
+            age = self.headers.get("X-Case-Age") or None
+            age = int(age) if age is not None else None
+            if age is not None and not 0 <= age <= 120:
+                raise ValueError
+            sex = self.headers.get("X-Case-Sex") or None
+            site = self.headers.get("X-Case-Site") or None
+            if sex not in (None, "female", "male") or (site and site not in BODY_SITES):
+                raise ValueError
+        except ValueError:
+            return self.respond(422, {"error": "Check the age, sex, and body site."})
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "image"
             data = self.rfile.read(length)
@@ -70,22 +90,25 @@ class ReviewHandler(BaseHTTPRequestHandler):
             path.write_bytes(data)
             try:
                 with Image.open(path, formats=["JPEG", "PNG"]) as image:
-                    if image.width * image.height > MAX_PIXELS or image.n_frames != 1:
+                    if image.width * image.height > MAX_PIXELS or getattr(image, "n_frames", 1) != 1:
                         return self.respond(422, {"error": "Use a single image up to 16 megapixels."})
                     image.load()
             except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
                 return self.respond(422, {"error": "Unable to read this image."})
             try:
                 from src.predict import predict_image
-                result = predict_image(path, self.server.model)["cnn"]
+                loaded = self.server.model
+                if age is None and sex is None and site is None:
+                    loaded = {**loaded, "models": {k: v for k, v in loaded["models"].items() if k != "metadata_baseline"}}
+                result = predict_image(path, loaded, age=age, sex=sex or "unknown", localization=site or "unknown")
                 self.respond(200, result)
             except Exception:
                 self.respond(500, {"error": "Unable to score this image."})
 
 
 if __name__ == "__main__":
-    with HTTPServer(("127.0.0.1", 8000), ReviewHandler) as server:
+    with ThreadingHTTPServer(("127.0.0.1", 8000), ReviewHandler) as server:
         server.model, server.problem = load_study_model()
-        print(server.problem or "Study CNN loaded.", flush=True)
+        print(server.problem or "Three study models loaded.", flush=True)
         print("Open http://127.0.0.1:8000", flush=True)
         server.serve_forever()

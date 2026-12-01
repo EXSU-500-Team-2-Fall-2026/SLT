@@ -227,14 +227,13 @@ Code: MIT (see `LICENSE`). Data: CC BY-NC 4.0, owned by the dataset authors and 
 
 *Course prototype for research and educational purposes. Not a medical device and not for clinical use.*
 
-### Run the local dermoscopy upload interface
+### Run the three-model dermoscopy demo
 
-Install the repository requirements and place the original evaluated checkpoint at
-`models/cnn.pt`. From the repository root run `python -m src.interface` and open
-http://127.0.0.1:8000. Choose a de-identified dermoscopic JPEG or PNG, preview it,
-and select **Analyze image**. The local Python service deletes its temporary copy
-after each request. It checks the checkpoint SHA-256 against the held-out run record
-and uses that run's calibration and threshold. Without the matching checkpoint,
-the page supports preview only. For a scoring check, upload an original image
-listed in `reports/v2/cnn/predictions_tune.csv` and compare the raw score in the
-/predict JSON response with its saved prediction, allowing for CPU rounding.
+Install the repository requirements and run `python -m src.interface` from the
+repository root. Open http://127.0.0.1:8000 in a browser on the same computer.
+Upload a de-identified dermoscopic JPEG or PNG, capture through a dermatoscope
+using a camera with browser permission, or choose the included sample.
+Enter available age, sex, and body site and select **Analyze image**. All three
+models use the verified checkpoints, calibration, and thresholds from the
+frozen run. If all case details are unknown, only the two image models run.
+The local service removes temporary uploads after each request.
