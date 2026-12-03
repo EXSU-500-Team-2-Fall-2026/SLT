@@ -290,16 +290,15 @@ See [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md) for the CRediT contribution statement
 
 ## Use of Generative AI
 
-*Draft: each team member checks the uses listed for their own work and fills in the versions before submission.*
-
 The team used the following generative AI tools:
 
-- **Claude** (Anthropic, claude.ai, Opus5.5): comparing candidate datasets, drafting and revising this README, planning the evaluation protocol, drafting and editing the midterm report, identifying candidate references, and reviewing code and data checks.
-- **Claude Code** (Anthropic, Opus5.5): writing and debugging the data download, split, feature, model, evaluation and test code, and drafting `MODEL_CARD.md` and `CONTRIBUTIONS.md`.
-- **ChatGPT** (OpenAI, [version]): drafting an early project plan.
-- **OpenAI Codex** ([version]): finding candidate papers, building the literature evidence table in `reports/literature-review.md`, helping revise the experimental design, and aligning repository documentation with implemented and planned methods.
+- **Claude** (Anthropic, claude.ai, Opus 5.5 and Fable 5.2): comparing candidate datasets; planning the evaluation protocol; writing and debugging the single-image prediction, recalibration, training-split, threshold, held-out evaluation, Grad-CAM and test code; reviewing code and data checks; checking reported figures and reference details against the repository and the original publications; drafting and revising this README and the model card; drafting and editing the midterm report, sections of the final manuscript, and the presentation slides and script.
+- **Claude Code** (Anthropic, Opus 5.5): writing and debugging the first versions of the data download, split, feature, model, evaluation and test code, and drafting `MODEL_CARD.md` and `CONTRIBUTIONS.md`.
+- **GitHub Copilot** (GPT-5.6 Luna): code completion and debugging in the duplicate-aware split and validation scripts.
+- **ChatGPT** (OpenAI, GPT-6.1 Sol and GPT-6): drafting an early project plan, and drafting and editing report text.
+- **OpenAI Codex** (GPT-6.1 Sol): finding candidate papers, building the literature evidence table in `reports/literature-review.md`, helping revise the experimental design, and aligning repository documentation with implemented and planned methods.
 
-All AI-generated code was reviewed and tested by the authors, every reference was checked against the original publication by at least one author, and no data or results were generated or altered by an AI tool. The authors take full responsibility for this work.
+All AI-assisted code was reviewed by the authors, run end to end, and checked with the repository's tests. All AI-assisted text was reviewed and revised by the authors, and every reported number was checked against the saved outputs in this repository. Each cited paper was read by at least one author. No reference diagnosis, data or result was generated or altered by an AI tool. The authors take full responsibility for this work.
 
 ## Licence
 
