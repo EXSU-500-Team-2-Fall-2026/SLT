@@ -1,5 +1,25 @@
 # Experimental Design
 
+## Implementation status (updated 2026-12-03)
+
+This document records the design agreed for the midterm. Everything it describes as planned or future has since been carried out, except the items listed as not done. The sections below are kept as the protocol that was fixed before the work, with status notes added; the results are in [`README.md`](../README.md#results) and `reports/v2/`.
+
+| Planned step | Status | Where |
+|---|---|---|
+| Duplicate-aware regrouping; versioned training, tuning and calibration manifests | Done, 2026-11-11 (8,519 / 752 / 744 images) | `src/data/make_splits_v2.py`, `data/splits_v2/` |
+| Retraining of all three models on the corrected split | Done, 2026-11-12 | `reports/v2/<model>/` |
+| Logistic recalibration fitted on the calibration subset only | Done, 2026-11-12 | `src/eval/recalibration.py`, `src/eval/fit_calibrators.py`, `reports/v2/<model>/calibrator.json` |
+| Operating threshold fixed from development data | Done, 2026-11-19: the highest threshold with tuning-subset sensitivity of at least 0.90 | `src/eval/freeze_thresholds.py`, `reports/v2/<model>/threshold.json` |
+| Held-out cohort checks and a single held-out evaluation | Done, 2026-11-24, after a rehearsal on the tuning subset | `src/eval/score_heldout.py`, `reports/v2/final/` |
+| Original-versus-recalibrated comparison on identical held-out cases; lesion-group bootstrap; paired model differences; results by diagnosis | Done, with 2,000 paired lesion-group resamples | `src/eval/final_report.py`, `reports/v2/final/` |
+
+Not done, or done differently from the plan:
+
+- The 18 published near-duplicate pairs were inspected visually by the data lead, but a written record of that check has not yet been added to the repository.
+- Overlap between development and held-out images was checked by identifiers and for byte-identical files. Visually similar but non-identical images were not searched for.
+- The effect of class weighting on calibration was not isolated with an unweighted comparison.
+- No repeated training runs were made; intervals describe the sampling of held-out cases for fixed models.
+
 ## Research question and clinical motivation
 **Clinical problem:** Distinguishing malignant/premalignant from benign skin lesions is challenging because they can share similar visual features. AI may support lesion assessment, but accurate classification does not always mean reliable, predicted probabilities.
 
@@ -45,7 +65,7 @@ The held-out set is separate from the HAM10000 training/validation division. One
 
 The existing manifest audit found no shared image IDs or lesion IDs across partitions. This does not exclude visually duplicated images under different identifiers or overlap between patients contributing different lesions. Patient-level independence cannot be established from lesion identifiers alone.
 
-Current reported model results are validation results. The reviewed training scripts do not implement the final held-out comparison.
+At the midterm, the reported model results were validation results and the training scripts did not implement the final held-out comparison. Both have since changed; see the implementation status above.
 
 ## Known duplicate limitation and midterm decision
 
@@ -109,11 +129,11 @@ The current implementation produces:
 
 These measures will be interpreted together. Brier score measures overall probability prediction error and is not exclusively a measure of calibration. ECE will be treated as supplementary because its value depends on the binning procedure.
 
-**Logistic recalibration has been selected as the future method for all three models and is not yet implemented in the reviewed scripts.** A separate intercept and slope will be fitted to each model's logit-transformed probabilities on disjoint calibration data without class balancing. Independent before/after assessment will use the frozen held-out cohort. Improvement measured on calibrator-fitting cases alone will not be treated as independent evidence.
+**Logistic recalibration was selected as the method for all three models and has since been implemented (`src/eval/recalibration.py`).** A separate intercept and slope will be fitted to each model's logit-transformed probabilities on disjoint calibration data without class balancing. Independent before/after assessment will use the frozen held-out cohort. Improvement measured on calibrator-fitting cases alone will not be treated as independent evidence.
 
 ### Future recalibration protocol
 
-**Status:** planned, not implemented. Execute after midterm submission and duplicate-aware regrouping; existing manifests, feature tables, and preliminary results remain unchanged. Action owners will be discussed with the team and are not assigned here.
+**Status:** carried out between 2026-11-11 and 2026-11-24; see the implementation status at the top of this document. The protocol below is kept as it was agreed before the work. The original manifests, feature tables, and preliminary results were left unchanged.
 
 #### 1. Freeze disjoint development subsets
 
@@ -170,19 +190,17 @@ The existing 0.5 threshold is a reporting convention. Applying 0.5 to original a
 
 Report improvement, deterioration, or no clear evidence of change. Do not use test results to refit the models/calibrators, choose a different recalibration method, or change thresholds. Preserve the original preliminary midterm outputs and report the corrected experiments separately.
 
-#### Future action checklist
+#### Action checklist (all completed by 2026-11-30)
 
-- [ ] Confirm duplicate relationships and create connected groups.
-- [ ] Inspect subset feasibility; freeze and version training/tuning/calibration manifests and audits.
-- [ ] Regenerate inputs and retrain all three models using only the permitted subsets.
-- [ ] Freeze models/preprocessing and save aligned calibration predictions.
-- [ ] Finalize numerical recalibration settings and failure handling; implement and test the logistic mappings.
-- [ ] Fit and save each calibrator on calibration data without class balancing.
-- [ ] Complete held-out cohort checks and freeze the before/after evaluation plan.
-- [ ] Evaluate original and recalibrated predictions on identical held-out cases; generate paired uncertainty estimates and calibration artifacts.
-- [ ] Report all outcomes and update documentation without overwriting preliminary results.
-
-Responsibilities and team deadlines remain to be agreed. No owner is inferred from the existing role list.
+- [x] Confirm duplicate relationships and create connected groups.
+- [x] Inspect subset feasibility; freeze and version training/tuning/calibration manifests and audits.
+- [x] Regenerate inputs and retrain all three models using only the permitted subsets.
+- [x] Freeze models/preprocessing and save aligned calibration predictions.
+- [x] Finalize numerical recalibration settings and failure handling; implement and test the logistic mappings.
+- [x] Fit and save each calibrator on calibration data without class balancing.
+- [x] Complete held-out cohort checks and freeze the before/after evaluation plan.
+- [x] Evaluate original and recalibrated predictions on identical held-out cases; generate paired uncertainty estimates and calibration artifacts.
+- [x] Report all outcomes and update documentation without overwriting preliminary results.
 
 Method references: [probability calibration guidance](https://scikit-learn.org/stable/modules/calibration.html); [Guo et al. (2017)](https://proceedings.mlr.press/v70/guo17a.html) for calibration context and the distinction from single-parameter temperature scaling.
 
@@ -191,6 +209,8 @@ Method references: [probability calibration guidance](https://scikit-learn.org/s
 **Current implementation:** 95% percentile bootstrap confidence intervals from 1,000 image-level resamples for AUROC, average precision, sensitivity, specificity, and Brier score.
 
 **Planned improvement:** preserve lesion identifiers with predictions and bootstrap lesions, keeping images from the same lesion together. Model differences will be assessed using paired resampling of the same lesions.
+
+**Final implementation:** the held-out analysis uses 95% percentile intervals from 2,000 paired resamples of lesion groups (seed 42), with all models evaluated on the same resamples (`src/eval/final_report.py`). The number of resamples was fixed in the code before the held-out images were scored.
 
 The current confidence intervals do not account for all sources of uncertainty, including repeated CNN training, development-set model selection, or dependence between images of the same lesion. Overlap between separate model confidence intervals will not be used as a formal test of model differences.
 
@@ -208,10 +228,12 @@ Before final evaluation, the team will document:
 
 Models, preprocessing, recalibration procedures, and operating thresholds will be finalized before the held-out comparison. Test outcomes will not be used to revise model selection or thresholds.
 
+**Status:** these checks were made by `src/eval/score_heldout.py` before the single held-out evaluation on 2026-11-24, and the run is documented in `reports/v2/final/run_record.json` and in the README. For item 2, overlap was checked by identifiers and for byte-identical files only. Nothing was changed after the held-out results were seen.
+
 ## Scope and limitations
 
 This is an educational, retrospective benchmark study. Its conclusions concern the evaluated diagnostic categories, data distributions, and experimental protocol. It does not establish suitability for ordinary smartphone photographs, populations outside the evaluated data, or clinical deployment.
 
-The known cross-split near-duplicates limit the interpretation of existing validation results, independently of the image-level bootstrap limitation. Correction and retraining are deferred until after the midterm submission.
+The known cross-split near-duplicates limit the interpretation of the original validation results, independently of the image-level bootstrap limitation. The correction and retraining were carried out after the midterm submission (`data/splits_v2/`, `reports/v2/`).
 
-Remaining work includes duplicate-aware regrouping, corrected split versioning and retraining of all three models, held-out cohort verification, final evaluation code, an independent recalibration protocol, and lesion-aware uncertainty estimation. These are planned activities rather than completed methods.
+The work listed as remaining at the midterm (duplicate-aware regrouping, corrected split versioning and retraining of all three models, held-out cohort verification, final evaluation code, an independent recalibration protocol, and lesion-aware uncertainty estimation) has been completed; see the implementation status at the top of this document.
