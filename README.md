@@ -281,10 +281,10 @@ Not done, and not claimed:
 |---|---|
 | Data lead | Giuliana Curcio |
 | Modelling lead | Abdul Aziz Mourad |
-| Interface lead | Ariel Subekti |
-| Writing lead | Sophia Lee |
+| Interface lead | Sophia Lee |
+| Writing lead | Ariel Subekti |
 
-The interface and writing lead roles were exchanged on 2026-11-30; until then Sophia Lee was interface lead and Ariel Subekti writing lead. The roles state who is answerable for an area, not who did all of its work.
+The roles state who is answerable for an area, not who did all of its work.
 
 See [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md) for the CRediT contribution statement, and [`MODEL_CARD.md`](MODEL_CARD.md) for the CNN's intended use, data, metrics, and limitations.
 
