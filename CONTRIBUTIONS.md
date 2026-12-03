@@ -11,12 +11,11 @@ commit history is part of the assessment).
 |---|---|---|
 | Giuliana Curcio | Data lead | Data curation; Software (duplicate-aware split builder, split audit, dataset description tables, and their tests); Validation (split audit report, visual inspection of the 18 known near-duplicate pairs) |
 | Abdul Aziz Mourad | Modelling lead | Methodology; Software (data download and preparation scripts, original lesion-level split builder, the three models, training and evaluation code, recalibration, threshold freezing, held-out scoring and final analysis, Grad-CAM, single-image prediction, tests); Formal analysis; Validation; Visualization (reliability diagrams, Grad-CAM panels) |
-| Sophia Lee | Writing lead (interface lead until 2026-11-30) | Investigation (literature review and evidence tables); Methodology (experimental design document); Writing – original draft (experimental design, alignment of the README and model card with it); Software (first version of the upload interface, on branch `interface/sophia`, not yet merged) |
-| Ariel Subekti | Interface lead (writing lead until 2026-11-30) | *Pending: no commits yet. Taking over the interface (prototype notice, interpretability output, public deployment).* |
+| Sophia Lee | Interface lead | Investigation (literature review and evidence tables); Methodology (experimental design document); Writing – original draft (experimental design, alignment of the README and model card with it); Software (the upload interface, on branch `interface/sophia`, not yet merged) |
+| Ariel Subekti | Writing lead | *Pending: leads the manuscript; her roles will be recorded at submission.* |
 
-The interface and writing lead roles were exchanged on 2026-11-30. The team
-roles state who is answerable for an area; the CRediT roles state what each
-person actually did.
+The team roles state who is answerable for an area; the CRediT roles state
+what each person actually did.
 
 Every team member is expected to also contribute to the manuscript and to
 review the full codebase before submission.
