@@ -1,8 +1,8 @@
 const $ = id => document.getElementById(id);
 const models = [
-  ['metadata_baseline', 'Metadata baseline', 'Age, sex and body site'],
-  ['classical_ml', 'Classical ML', 'Handcrafted image features'],
-  ['cnn', 'CNN', 'Image pixels']
+  ['metadata_baseline', 'Metadata baseline', 'This baseline uses age, sex and body site. It does not use the image.'],
+  ['classical_ml', 'Classical ML', 'This model uses measured features of the image, including lesion shape, colour and texture.'],
+  ['cnn', 'CNN', 'This convolutional neural network learns visual patterns directly from dermoscopic image pixels.']
 ];
 for (const site of ['abdomen','acral','back','chest','ear','face','foot','genital','hand','lower extremity','neck','scalp','trunk','upper extremity']) {
   $('site').add(new Option(site[0].toUpperCase()+site.slice(1), site));
@@ -103,10 +103,41 @@ function render(predictions) {
   const flags = [], below = [];
   for (const [key,name,input] of models) {
     const card = document.createElement('article');
-    line(card,'h3',name); line(card,'p',input);
+    const heading = document.createElement('h3');
+    heading.textContent = name;
+    const info = document.createElement('button');
+    info.className = 'info';
+    info.type = 'button';
+    info.textContent = 'ⓘ';
+    info.setAttribute('aria-label','About '+name);
+    const tip = document.createElement('span');
+    tip.id = 'about-'+key;
+    tip.className = 'model-tip';
+    tip.textContent = input;
+    info.setAttribute('aria-controls',tip.id);
+    function explain(open) {
+      tip.hidden = !open;
+      info.setAttribute('aria-expanded',String(open));
+    }
+    let pinned = false;
+    explain(false);
+    heading.onmouseenter = () => explain(true);
+    heading.onmouseleave = () => { if (!pinned) explain(false); };
+    info.onfocus = () => explain(true);
+    info.onclick = () => { pinned = !pinned; explain(pinned); };
+    info.onblur = () => { pinned = false; explain(false); };
+    heading.onkeydown = event => {
+      if (event.key === 'Escape') { pinned = false; explain(false); }
+    };
+    heading.append(info,tip);
+    card.append(heading);
     const value = predictions[key];
     if (value) {
-      line(card,'strong',(100*value.recalibrated).toFixed(1)+'%');
+      const estimate = document.createElement('p');
+      estimate.className = 'estimate';
+      line(estimate,'strong',(100*value.recalibrated).toFixed(1)+'%');
+      estimate.append(' estimated chance this lesion is malignant or premalignant.');
+      card.append(estimate);
       line(card,'p',(value.flagged?'At or above':'Below')+' study threshold ('+(100*value.threshold_recalibrated).toFixed(2)+'%).');
       (value.flagged?flags:below).push(name);
     } else { line(card,'p','Case details unavailable. Enter age, sex or body site to include this model.'); }
