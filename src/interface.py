@@ -1,8 +1,12 @@
 """Local dermoscopy upload demo. Run with python -m src.interface."""
+import base64
 import hashlib
+import io
+import os
 import json
 import csv
 import tempfile
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -11,6 +15,23 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 MAX_BYTES = 10 * 1024 * 1024
 MAX_PIXELS = 16_000_000
+SCORE_LOCK = threading.Lock()
+
+
+def cnn_overlay(path, loaded):
+    """Use the study's existing Grad-CAM method and a bounded-size preview."""
+    from src.explain.gradcam import grad_cam, overlay_heatmap
+    from src.models.cnn import get_transforms
+
+    with Image.open(path) as opened:
+        image = opened.convert("RGB")
+    tensor = get_transforms(loaded["cnn_image_size"], train=False)(image)
+    cam, _ = grad_cam(loaded["models"]["cnn"], tensor)
+    image.thumbnail((768, 768))
+    overlay = overlay_heatmap(image, cam)
+    with io.BytesIO() as buffer:
+        overlay.save(buffer, format="PNG")
+        return base64.b64encode(buffer.getvalue()).decode("ascii")
 
 
 def load_study_model():
@@ -100,15 +121,29 @@ class ReviewHandler(BaseHTTPRequestHandler):
                 loaded = self.server.model
                 if age is None and sex is None and site is None:
                     loaded = {**loaded, "models": {k: v for k, v in loaded["models"].items() if k != "metadata_baseline"}}
-                result = predict_image(path, loaded, age=age, sex=sex or "unknown", localization=site or "unknown")
+                # Serialize inference and Grad-CAM on shared model instances.
+                if not SCORE_LOCK.acquire(blocking=False):
+                    return self.respond(503, {"error": "The scoring service is busy. Please try again."})
+                try:
+                    result = predict_image(path, loaded, age=age, sex=sex or "unknown", localization=site or "unknown")
+                    if "cnn" in result:
+                        try:
+                            result["cnn"]["gradcam_png"] = cnn_overlay(path, loaded)
+                        except Exception:
+                            result["cnn"]["gradcam_error"] = "Grad-CAM is unavailable for this image."
+                finally:
+                    SCORE_LOCK.release()
                 self.respond(200, result)
             except Exception:
                 self.respond(500, {"error": "Unable to score this image."})
 
 
 if __name__ == "__main__":
-    with ThreadingHTTPServer(("127.0.0.1", 8000), ReviewHandler) as server:
+    # Local by default; a hosting provider supplies PORT for public deployment.
+    port = int(os.environ.get("PORT", "8000"))
+    host = "0.0.0.0" if "PORT" in os.environ else "127.0.0.1"
+    with ThreadingHTTPServer((host, port), ReviewHandler) as server:
         server.model, server.problem = load_study_model()
         print(server.problem or "Three study models loaded.", flush=True)
-        print("Open http://127.0.0.1:8000", flush=True)
+        print(f"Listening on {host}:{port}", flush=True)
         server.serve_forever()
