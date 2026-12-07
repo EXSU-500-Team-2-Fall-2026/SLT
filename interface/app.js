@@ -140,6 +140,21 @@ function render(predictions) {
       card.append(estimate);
       line(card,'p',(value.flagged?'At or above':'Below')+' study threshold ('+(100*value.threshold_recalibrated).toFixed(2)+'%).');
       (value.flagged?flags:below).push(name);
+      if (key === 'cnn') {
+        const heading = document.createElement('h4');
+        heading.textContent = 'CNN Grad-CAM';
+        card.append(heading);
+        if (value.gradcam_png) {
+          const overlay = document.createElement('img');
+          overlay.src = 'data:image/png;base64,' + value.gradcam_png;
+          overlay.alt = 'Grad-CAM overlay showing regions contributing positively to the CNN score';
+          overlay.style.cssText = 'display:block;max-width:100%;height:auto;border-radius:8px;';
+          card.append(overlay);
+          line(card,'p','Warm regions contributed positively to the CNN score. Colours are relative to this image, not cancer probability or lesion boundaries. This is not a diagnostic explanation.');
+        } else {
+          line(card,'p',value.gradcam_error || 'Grad-CAM unavailable.');
+        }
+      }
     } else { line(card,'p','Case details unavailable. Enter age, sex or body site to include this model.'); }
     cards.append(card);
   }
