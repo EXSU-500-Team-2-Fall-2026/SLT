@@ -1,6 +1,6 @@
 # Experimental Design
 
-## Implementation status (updated 2026-12-03)
+## Implementation status (updated 2026-12-08)
 
 This document records the design agreed for the midterm. Everything it describes as planned or future has since been carried out, except the items listed as not done. The sections below are kept as the protocol that was fixed before the work, with status notes added; the results are in [`README.md`](../README.md#results) and `reports/v2/`.
 
@@ -12,6 +12,7 @@ This document records the design agreed for the midterm. Everything it describes
 | Operating threshold fixed from development data | Done, 2026-11-19: the highest threshold with tuning-subset sensitivity of at least 0.90 | `src/eval/freeze_thresholds.py`, `reports/v2/<model>/threshold.json` |
 | Held-out cohort checks and a single held-out evaluation | Done, 2026-11-24, after a rehearsal on the tuning subset | `src/eval/score_heldout.py`, `reports/v2/final/` |
 | Original-versus-recalibrated comparison on identical held-out cases; lesion-group bootstrap; paired model differences; results by diagnosis | Done, with 2,000 paired lesion-group resamples | `src/eval/final_report.py`, `reports/v2/final/` |
+| Prototype interface for the frozen models | Done, 2026-12-08; deployed at https://slt-skin-lesion-triage.onrender.com | `src/interface.py`, `interface/`, `deploy/huggingface/` |
 
 Not done, or done differently from the plan:
 

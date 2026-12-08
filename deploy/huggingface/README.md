@@ -1,23 +1,9 @@
----
-title: SLT Skin Lesion Triage
-emoji: 🔬
-colorFrom: green
-colorTo: yellow
-sdk: docker
-app_port: 7860
-pinned: false
-license: mit
-short_description: Research prototype, not a medical device
----
+# Deployment
 
-# SLT: skin lesion triage (EXSU 500 research prototype)
+The public demo at https://slt-skin-lesion-triage.onrender.com is a Render web service on the free plan, built from the `Dockerfile` in this folder. The Dockerfile clones this repository's `main` branch, installs CPU-only PyTorch and the pinned requirements, and starts `python -m src.interface`, which listens on the port given in `PORT`.
 
-Hosted demo of the three-model dermoscopy interface from
-https://github.com/EXSU-500-Team-2-Fall-2026/SLT.
-The Space builds from that repository's main branch.
+Render settings: language Docker, branch `main`, Dockerfile path `deploy/huggingface/Dockerfile`, Free instance. Render rebuilds the service after each push to `main`.
 
-**Research use only. Not a medical device.** Use de-identified dermoscopic
-images only. Do not use these results to diagnose a lesion or guide referral,
-biopsy, or treatment.
+The folder name comes from a first plan to host on Hugging Face Spaces, which no longer offers free Docker hosting. It was kept so the Render settings did not have to change.
 
-These two files (this README and the Dockerfile) are all the Space contains.
+**Research use only. Not a medical device.** Use de-identified dermoscopic images only. Do not use the results to diagnose a lesion or guide referral, biopsy, or treatment.

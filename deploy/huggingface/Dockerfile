@@ -1,4 +1,4 @@
-# Hugging Face Space for the SLT interface. Builds from the public GitHub repo,
+# Container for the public SLT interface (Render). Builds from the public GitHub repo,
 # so the hosted demo runs exactly the code and frozen models on main.
 FROM python:3.13-slim
 RUN apt-get update && apt-get install -y --no-install-recommends git \

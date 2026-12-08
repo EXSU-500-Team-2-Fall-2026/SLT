@@ -167,6 +167,16 @@ python -m src.predict --image-id ISIC_0029176   # a HAM10000 image: also prints 
 
 `src/predict.py` scores one image with whichever trained models are present in `models/`, using the same preprocessing as the training scripts. For each model it prints the raw probability of the malignant/premalignant group and, if `models/<model>_calibrator.json` and `models/<model>_threshold.json` exist, the recalibrated probability and whether the lesion is flagged at the model's frozen threshold. Models whose files are missing are skipped. Age, sex and body site are optional and are used only by the metadata baseline. Images from the held-out test set are refused when looked up by ID, because that set is reserved for the one-time evaluation. This is the function an interface would call; it is a research prototype and not for clinical use.
 
+## Interface
+
+**Live demo:** https://slt-skin-lesion-triage.onrender.com (Render free plan: after 15 minutes without visitors the service sleeps, and the next visit can take about a minute to load).
+
+`src/interface.py` serves a browser page (`interface/`) that compares the three frozen models on one dermoscopic image. Upload a de-identified JPEG or PNG (up to 10 MiB), capture through a dermatoscope with a camera, or choose the included sample (ISIC_0034524). Enter any available age, sex and body site and select **Analyze image**. For each model the page shows the recalibrated probability and whether it reaches the frozen threshold, with a Grad-CAM overlay for the CNN. If all case details are unknown, only the two image models run.
+
+The service loads the models only after their SHA-256 hashes match `reports/v2/final/run_record.json`. Wrong file types, oversized or unreadable images and invalid case details return an error message instead of stopping the service, and temporary uploads are removed after each request. The research-use notice is shown at the top and bottom of the page.
+
+To run it locally, install the requirements and run `python -m src.interface` from the repository root, then open http://127.0.0.1:8000. The public demo runs the same code from `main`, built with `deploy/huggingface/Dockerfile` (CPU-only PyTorch; the port comes from `PORT`). See [`deploy/huggingface/README.md`](deploy/huggingface/README.md).
+
 ## Results
 
 ### Held-out test set (final evaluation)
@@ -268,6 +278,7 @@ The evaluation plan in [experimental design](reports/experimental-design.md) has
 - Lesion-group bootstrap intervals and paired model differences.
 - Diagnosis-specific sensitivity, including melanoma.
 - Grad-CAM heat maps for the CNN (#8).
+- A web interface comparing the three frozen models on one image, with the CNN Grad-CAM, deployed publicly (#16 to #18).
 
 Not done, and not claimed:
 
@@ -295,10 +306,10 @@ See [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md) for the CRediT contribution statement
 
 The team used the following generative AI tools:
 
-- **Claude** (Anthropic, claude.ai, Opus 5.5 and Fable 5.2): comparing candidate datasets; planning the evaluation protocol; writing and debugging the single-image prediction, recalibration, training-split, threshold, held-out evaluation, Grad-CAM and test code; reviewing code and data checks; checking reported figures and reference details against the repository and the original publications; drafting and revising this README and the model card; drafting and editing the midterm report, sections of the final manuscript, and the presentation slides and script.
+- **Claude** (Anthropic, claude.ai, Opus 5.5 and Fable 5.2): comparing candidate datasets; planning the evaluation protocol; writing and debugging the single-image prediction, recalibration, training-split, threshold, held-out evaluation, Grad-CAM and test code; reviewing code and data checks; checking reported figures and reference details against the repository and the original publications; drafting and revising this README and the model card; reviewing the interface code and writing its deployment setup; drafting and editing the midterm report, sections of the final manuscript, and the presentation slides and script.
 - **Claude Code** (Anthropic, Opus 5.5): writing and debugging the first versions of the data download, split, feature, model, evaluation and test code, and drafting `MODEL_CARD.md` and `CONTRIBUTIONS.md`.
 - **GitHub Copilot** (GPT-5.6 Luna): code completion and debugging in the duplicate-aware split and validation scripts.
-- **ChatGPT** (OpenAI, GPT-6.1 Sol and GPT-6): drafting an early project plan, and drafting and editing report text.
+- **ChatGPT** (OpenAI, GPT-6.1 Sol, GPT-6 and GPT-6.2): drafting an early project plan; drafting and editing report text; writing and debugging the web interface (GPT-6.1 Sol); adding the interface's Grad-CAM display and hosting support (GPT-6.2).
 - **OpenAI Codex** (GPT-6.1 Sol): finding candidate papers, building the literature evidence table in `reports/literature-review.md`, helping revise the experimental design, and aligning repository documentation with implemented and planned methods.
 
 All AI-assisted code was reviewed by the authors, run end to end, and checked with the repository's tests. All AI-assisted text was reviewed and revised by the authors, and every reported number was checked against the saved outputs in this repository. Each cited paper was read by at least one author. No reference diagnosis, data or result was generated or altered by an AI tool. The authors take full responsibility for this work.
@@ -308,16 +319,3 @@ All AI-assisted code was reviewed by the authors, run end to end, and checked wi
 Code: MIT (see `LICENSE`). Data: CC BY-NC 4.0, owned by the dataset authors and not redistributed here.
 
 *Course prototype for research and educational purposes. Not a medical device and not for clinical use.*
-
-### Run the three-model dermoscopy demo
-
-Install the repository requirements and run `python -m src.interface` from the
-repository root. Open http://127.0.0.1:8000 in a browser on the same computer.
-Upload a de-identified dermoscopic JPEG or PNG, capture through a dermatoscope
-using a camera with browser permission, or choose the included sample.
-Enter available age, sex, and body site and select **Analyze image**. All three
-models use the verified checkpoints, calibration, and thresholds from the
-frozen run. If all case details are unknown, only the two image models run.
-The local service removes temporary uploads after each request.
-
-The public demo runs the same code from `main` on Render, built with `deploy/huggingface/Dockerfile` (CPU-only PyTorch, port taken from `PORT`).
