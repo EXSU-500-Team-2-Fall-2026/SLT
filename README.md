@@ -305,3 +305,14 @@ All AI-assisted code was reviewed by the authors, run end to end, and checked wi
 Code: MIT (see `LICENSE`). Data: CC BY-NC 4.0, owned by the dataset authors and not redistributed here.
 
 *Course prototype for research and educational purposes. Not a medical device and not for clinical use.*
+
+### Run the three-model dermoscopy demo
+
+Install the repository requirements and run `python -m src.interface` from the
+repository root. Open http://127.0.0.1:8000 in a browser on the same computer.
+Upload a de-identified dermoscopic JPEG or PNG, capture through a dermatoscope
+using a camera with browser permission, or choose the included sample.
+Enter available age, sex, and body site and select **Analyze image**. All three
+models use the verified checkpoints, calibration, and thresholds from the
+frozen run. If all case details are unknown, only the two image models run.
+The local service removes temporary uploads after each request.
