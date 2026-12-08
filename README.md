@@ -2,6 +2,9 @@
 
 **EXSU 500: Fundamentals of AI in Medicine, McGill University, Fall 2026**
 
+**Live demo:** https://slt-skin-lesion-triage.onrender.com  
+Research prototype, not a medical device. Hosted on Render's free plan: after 15 minutes without visitors it sleeps, and the first visit can take about a minute to load.
+
 ## Problem
 
 **Research question:** How effectively can patient metadata, handcrafted dermoscopic image features, and learned image representations distinguish malignant/premalignant from benign lesions in HAM10000, and how well calibrated are their probability estimates?
@@ -316,3 +319,5 @@ Enter available age, sex, and body site and select **Analyze image**. All three
 models use the verified checkpoints, calibration, and thresholds from the
 frozen run. If all case details are unknown, only the two image models run.
 The local service removes temporary uploads after each request.
+
+The public demo runs the same code from `main` on Render, built with `deploy/huggingface/Dockerfile` (CPU-only PyTorch, port taken from `PORT`).
