@@ -138,6 +138,16 @@ The listed 95% percentile CIs use 1,000 image-level bootstrap resamples. They do
 
 At the frozen threshold (raw output 0.532), tuning-subset sensitivity was 0.904 and specificity 0.706.
 
+For comparison, the three implemented models on the same subset, threshold and bootstrap:
+
+| Model | AUROC | AUPRC | Sensitivity | Specificity | Brier score | ECE |
+|---|---|---|---|---|---|---|
+| 1. Metadata baseline (age/sex/site, logistic regression) | 0.803 [0.765, 0.841] | 0.455 [0.377, 0.542] | 0.787 [0.716, 0.854] | 0.698 [0.664, 0.734] | 0.190 [0.176, 0.204] | 0.244 |
+| 2. Classical ML (hand-crafted features, gradient boosting) | 0.845 [0.814, 0.874] | 0.510 [0.428, 0.606] | 0.757 [0.683, 0.824] | 0.752 [0.716, 0.783] | 0.160 [0.146, 0.175] | 0.175 |
+| 3. CNN (this model) | 0.872 [0.848, 0.897] | 0.537 [0.458, 0.628] | 0.926 [0.882, 0.969] | 0.680 [0.645, 0.718] | 0.172 [0.157, 0.186] | 0.216 |
+
+The CNN had the highest observed AUROC, AUPRC and sensitivity; gradient boosting had the highest specificity and the lowest Brier score and ECE. These are descriptive differences: overlapping separate intervals do not establish superiority or equivalence. Calibration intercepts were negative for all three models (−1.56, −1.34, −1.78; slopes 1.02, 0.91, 1.19), meaning predicted probabilities above observed frequencies. Class weighting is a plausible contributor, but its effect was not isolated.
+
 Full metrics and run settings are in `reports/v2/cnn/metrics.json`; the other models' are in `reports/v2/metadata_baseline/` and `reports/v2/classical_ml/`. Preliminary results on the original split (validation AUROC 0.850 [0.830, 0.869]) remain in `reports/cnn/metrics.json`; the two sets use different evaluation images and are not directly comparable.
 
 ## Known limitations
