@@ -1,0 +1,19 @@
+pair,image_id_1,image_id_2,split_v2_subset,dx,same_lesion_visually,observations,confidence,final_assessment,notes
+1,ISIC_0033481,ISIC_0033421,train,nv,Yes,"Identical shape, pigmentation, and surrounding features",High,Visually identical,
+2,ISIC_0033556,ISIC_0032634,train,nv,Yes,"Identical shape, borders, and internal patterns",High,Visually identical,
+3,ISIC_0029152,ISIC_0033173,train,nv,Yes,"Identical shape, borders, internal structures, and surrounding features",High,Visually identical,Pair 6 appears identical to Pair 3. The four images belonging to Pairs 3 and 6 were all assigned to the training subset.
+4,ISIC_0029036,ISIC_0027027,train,bkl,Yes,"Identical shape, borders, pigmentation, internal structures, and surrounding features",High,Visually identical,
+5,ISIC_0027820,ISIC_0028209,train,bkl,Yes,"Identical shape, borders, pigmentation, internal structures, and surrounding features",High,Visually identical,
+6,ISIC_0027689,ISIC_0032647,train,nv,Yes,"Identical shape, borders, pigmentation, internal structures, and surrounding features",High,Visually identical,Pair 6 appears identical to Pair 3
+7,ISIC_0030906,ISIC_0024879,train,nv,Yes,"Identical shape, borders, pigmentation, and internal structures",High,Visually identical,
+8,ISIC_0033391,ISIC_0034186,train,bkl,Yes,"Identical shapes, borders, pigmentation, internal structures, surrounding features",High,Visually identical,
+9,ISIC_0025226,ISIC_0030074,train,nv,Yes,"Identical shapes, borders, pigmentation, internal structures, surrounding features",High,Visually identical,
+10,ISIC_0026087,ISIC_0025664,train,nv,Very likely,"Similar shapes, borders, pigmentation, internal structures, surrounding features",Likely,Visually identical,
+11,ISIC_0024736,ISIC_0029748,train,nv,Very likely,"Similar shapes, borders, pigmentation, internal structures, surrounding features",Likely,Visually identical,
+12,ISIC_0024770,ISIC_0027811,tune,bkl,Yes,"Identical shapes, borders, pigmentation, internal structures, surrounding features",High,Visually identical,
+13,ISIC_0027162,ISIC_0029061,train,bkl,Very likely,"Similar shapes, borders, pigmentation, internal structures, surrounding features",Likely,Visually identical,
+14,ISIC_0024602,ISIC_0032283,train,bkl,Yes,"Identical shapes, borders, pigmentation, internal structures, surrounding features",High,Visually identical,
+15,ISIC_0029625,ISIC_0024629,train,nv,Yes,"Identical shapes, borders, pigmentation, internal structures, surrounding features",High,Visually identical,
+16,ISIC_0030000,ISIC_0031392,calibration,nv,Very likely,"Similar shapes, borders, internal structures, surrounding features, BUT pigmentation differs",Likely,Visually identical,
+17,ISIC_0024437,ISIC_0031299,train,nv,Yes,"Identical shapes, borders, pigmentation, internal structures, surrounding features",High,Visually identical,
+18,ISIC_0033374,ISIC_0033417,train,nv,Yes,"Identical shapes, borders, pigmentation, internal structures, surrounding features",High,Visually identical,
