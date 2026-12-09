@@ -1,12 +1,13 @@
 # Experimental Design
 
-## Implementation status (updated 2026-12-08)
+## Implementation status (updated 2026-12-09)
 
 This document records the design agreed for the midterm. Everything it describes as planned or future has since been carried out, except the items listed as not done. The sections below are kept as the protocol that was fixed before the work, with status notes added; the results are in [`README.md`](../README.md#results) and `reports/v2/`.
 
 | Planned step | Status | Where |
 |---|---|---|
 | Duplicate-aware regrouping; versioned training, tuning and calibration manifests | Done, 2026-11-11 (8,519 / 752 / 744 images) | `src/data/make_splits_v2.py`, `data/splits_v2/` |
+| Visual inspection of the 18 known near-duplicate pairs | Done by the data lead; written record added 2026-12-09 | `reports/dataset/near_duplicate_visual_check.md` |
 | Retraining of all three models on the corrected split | Done, 2026-11-12 | `reports/v2/<model>/` |
 | Logistic recalibration fitted on the calibration subset only | Done, 2026-11-12 | `src/eval/recalibration.py`, `src/eval/fit_calibrators.py`, `reports/v2/<model>/calibrator.json` |
 | Operating threshold fixed from development data | Done, 2026-11-19: the highest threshold with tuning-subset sensitivity of at least 0.90 | `src/eval/freeze_thresholds.py`, `reports/v2/<model>/threshold.json` |
@@ -16,7 +17,6 @@ This document records the design agreed for the midterm. Everything it describes
 
 Not done, or done differently from the plan:
 
-- The 18 published near-duplicate pairs were inspected visually by the data lead, but a written record of that check has not yet been added to the repository.
 - Overlap between development and held-out images was checked by identifiers and for byte-identical files. Visually similar but non-identical images were not searched for.
 - The effect of class weighting on calibration was not isolated with an unweighted comparison.
 - No repeated training runs were made; intervals describe the sampling of held-out cases for fixed models.
