@@ -39,7 +39,7 @@ The comparison is exploratory: greater model complexity is not assumed to improv
 
 **Splits:** two versions of the HAM10000 development split are committed. Both use `GroupShuffleSplit` with seed 42 and no explicit stratification by diagnosis, and both were fixed without reference to model performance.
 
-*Current, duplicate-aware split* (`data/splits_v2/`, `src/data/make_splits_v2.py`). Images are grouped by connected components of shared `lesion_id` and the 18 known near-duplicate image pairs, which links the 7,470 lesions into 7,452 groups. Whole groups are allocated 85% / 7.5% / 7.5%. None of the 18 pairs crosses subsets. The data lead inspected all 18 pairs visually before the split was frozen (pull request #5).
+*Current, duplicate-aware split* (`data/splits_v2/`, `src/data/make_splits_v2.py`). Images are grouped by connected components of shared `lesion_id` and the 18 known near-duplicate image pairs, which links the 7,470 lesions into 7,452 groups. Whole groups are allocated 85% / 7.5% / 7.5%. None of the 18 pairs crosses subsets. The data lead inspected all 18 pairs visually before the split was frozen (pull request #5; [check notes](reports/dataset/near_duplicate_visual_check.md)).
 
 - **Train:** 8,519 images / 6,350 lesions (19.78% malignant/premalignant). Model fitting.
 - **Tune:** 752 images / 560 lesions (18.09%). CNN checkpoint selection and development reporting.
